@@ -95,7 +95,7 @@ def run(args):
     if args.command == "session":
         try:
             entry = session_run(args)
-        except (OSError, ValueError, KeyError, Error) as error:
+        except (QueryUnavailable, OSError) as error:
             entry = failure(error)
         return display({"session": entry}, args.json)
     if args.command == "card" and args.operation in {"balance", "transactions"}:

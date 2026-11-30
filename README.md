@@ -23,9 +23,9 @@ tongji week
 
 ## 导出与导入登录态
 
-`tongji session export ./state.json` 把专用配置目录里的 cookie 解密导出为权限 0600 的 JSON，目标文件须为新文件。`tongji session import ./state.json` 把 cookie 注入当前配置目录。`TONGJI_PROFILE` 可指定配置目录，为不同用户隔离登录态。两者都不处理 localStorage。
+`tongji session export ./state.json` 把专用配置目录里的 cookie 解密导出为 JSON，目标文件须为新文件。`tongji session import ./state.json` 把 cookie 注入当前配置目录。`TONGJI_PROFILE` 可指定配置目录，为不同用户隔离登录态。两者都不处理 localStorage。
 
-导出文件是明文凭据，只能加密保存。起作用的是统一身份认证的会话 cookie，统一身份认证的会话过期后需要重新登录，仅靠长效 cookie 不能恢复。
+导出文件是明文凭据，只能加密保存。在 macOS 和 Linux 上，新建文件的权限是 0600。Windows 不支持这种权限位，文件继承所在目录的访问权限，请把导出文件放在只有当前用户能读的目录里。起作用的是统一身份认证的会话 cookie，统一身份认证的会话过期后需要重新登录，仅靠长效 cookie 不能恢复。
 
 ## 供 Agent 使用
 
