@@ -6,6 +6,8 @@ build-backend = "hatchling.build"
 name = "tongji-cli"
 version = "0.2.0"
 description = "同济校园服务的非官方命令行工具"
+license = "MIT"
+license-files = ["LICENSE"]
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
