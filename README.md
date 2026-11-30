@@ -21,6 +21,12 @@ tongji week
 
 如果终端找不到 `tongji`，按安装方式运行 `uv tool update-shell` 或 `pipx ensurepath`，然后重开终端。开发时仍可在仓库根目录运行 `./tongji`，它使用当前工作区的代码，与安装版共用登录配置。
 
+## 导出与导入登录态
+
+`tongji session export ./state.json` 把专用配置目录里的 cookie 解密导出为权限 0600 的 JSON，目标文件须为新文件。`tongji session import ./state.json` 把 cookie 注入当前配置目录。`TONGJI_PROFILE` 可指定配置目录，为不同用户隔离登录态。两者都不处理 localStorage。
+
+导出文件是明文凭据，只能加密保存。起作用的是统一身份认证的会话 cookie，统一身份认证的会话过期后需要重新登录，仅靠长效 cookie 不能恢复。
+
 ## 供 Agent 使用
 
 先在运行 agent 的环境里按「快速开始」安装 CLI，确认能运行 `tongji --help`。再把配套的 [SKILL.md](skill/SKILL.md) 下载到所用 agent 的技能目录。下面两种安装方式任选对应的一种，更新 skill 时可重跑同一条命令。
