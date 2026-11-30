@@ -15,6 +15,7 @@ from tongji_cli.library import commands as library
 from tongji_cli.media import commands as media
 from tongji_cli.portal import commands as portal
 from tongji_cli.schedule import schedule_items, week_view
+from tongji_cli.session import run as session_run
 
 
 def arguments():
@@ -39,6 +40,10 @@ def arguments():
     media.configure(commands)
     canvas.configure(commands)
     campus.configure(commands)
+    session = commands.add_parser("session", help="导出或导入登录态的 cookie，用于在另一台机器或配置目录恢复")
+    session_ops = session.add_subparsers(dest="operation", required=True)
+    for operation in ("export", "import"):
+        session_ops.add_parser(operation).add_argument("path")
     library.configure(commands)
     portal.configure(commands)
     args = parser.parse_args(argv)
@@ -87,6 +92,12 @@ def run(args):
     if args.command == "sports" and args.operation in {"slots", "orders", "reserve"}:
         args.site = "stadium"
         return display({"sports": signed_in_queries(args, now, site_items)["stadium"]}, args.json)
+    if args.command == "session":
+        try:
+            entry = session_run(args)
+        except (OSError, ValueError, KeyError, Error) as error:
+            entry = failure(error)
+        return display({"session": entry}, args.json)
     if args.command == "card" and args.operation in {"balance", "transactions"}:
         return display(signed_in_queries(args, now, site_items), args.json)
     if args.command == "library" and (args.operation in {"reservations", "study", "rooms"} or
