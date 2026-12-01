@@ -44,6 +44,7 @@ PyPI 包名为 `tongji-cli`，终端命令为 `tongji`。先用 `tongji --help` 
 - 沿用环境中的 `TONGJI_BROWSER`。Chrome 和 Chromium 各用自己的校园登录配置。同一配置下的浏览器命令顺序执行，避免争用专用窗口。遇到配置正被占用的提示，等前一条命令结束再查。
 - `tongji status --json` 默认检查 Canvas 和教务。单站示例是 `tongji status --site canvas --json`。其余站点名为 `jw`（教务）、`chaoxing`（学习通）、`media`（录课）、`service`（一网通办）、`library`（借阅）、`space`（空间预约）、`stadium`（体育）、`card`（一卡通）。公开查询可直接执行。
 - 目标站返回 `login_required` 时，用该站的登录命令，如 `tongji login --site canvas --json`。让用户在学校窗口完成认证并等 CLI 自行关闭窗口；`after_restart=authenticated` 表示重开后仍有效。密码、验证码和 Cookie 留在浏览器里。
+- 需要把登录态换到另一个配置目录时，用 `tongji session export <新文件路径> --json` 导出 cookie，再用 `TONGJI_PROFILE=<目录> tongji session import <文件> --json` 注入。导出文件是明文凭据，不读取、不打印、不写进对话，用完提醒用户删除。
 - 如果终端能查但 agent 在启动浏览器时遇到 `EPERM`，先检查 agent 是否继承同一个浏览器设置，以及沙箱是否允许本次查询启动浏览器、使用临时目录和专用配置。需要授权时，说明要执行的具体命令。这个错误本身无法判断校园登录是否过期。
 - 同时读取退出码和 stdout 的 JSON。非零退出时仍可能有可用条目。按来源读取 `status`、`detail`、`items`，有 `sources` 时也检查各子来源。若进程只在 stderr 报错，就报告该错误。
 

@@ -5,7 +5,7 @@ from pathlib import Path
 CHANNEL = os.environ.get("TONGJI_BROWSER") or "chrome"
 if CHANNEL not in {"chrome", "chromium"}:
     raise SystemExit("TONGJI_BROWSER 支持 chrome 或 chromium")
-PROFILE = Path.home() / ".local" / "share" / "tongji-cli" / CHANNEL
+PROFILE = Path(os.environ.get("TONGJI_PROFILE") or Path.home() / ".local" / "share" / "tongji-cli" / CHANNEL)
 
 
 def open_session(engine, profile, *, interactive=False, no_viewport=False):
