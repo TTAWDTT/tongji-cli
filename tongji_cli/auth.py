@@ -15,6 +15,7 @@ from tongji_cli.jw.commands import personal_change_command
 
 
 SITES = {
+    "mail": "https://mail.tongji.edu.cn/",
     "chaoxing": "https://i.chaoxing.com/",
     "canvas": "https://canvas.tongji.edu.cn/courses",
     "jw": "https://1.tongji.edu.cn/workbench",
@@ -41,6 +42,12 @@ def observe(page, site):
     if host == "iam.tongji.edu.cn":
         return "login_required"
     if host != urlsplit(SITES[site]).hostname:
+        return "unverified"
+    if site == "mail":
+        if page.get_by_text("邮箱账号登录", exact=True).filter(visible=True).count() or page.locator('input[type=password]:visible').count():
+            return "login_required"
+        if page.get_by_text(re.compile(r"^收件箱(?:\s*[（(]\d+[）)])?$")).filter(visible=True).count():
+            return "authenticated"
         return "unverified"
     if site == "media":
         return "authenticated" if page.get_by_text("我的课程", exact=True).first.is_visible() else "unverified"
