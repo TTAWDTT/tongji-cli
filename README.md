@@ -47,7 +47,7 @@ curl -fsSL --create-dirs -o "$HOME/.claude/skills/tongji-cli/SKILL.md" https://r
 
 ## 登录与一周安排
 
-`tongji login` 打开专用浏览器，依次访问同济 Canvas 和教务工作台。请在学校页面完成认证，让命令自行关闭窗口。它会另起进程验证登录是否保留。Chrome 的专用配置位于 `~/.local/share/tongji-cli/chrome`。`tongji status` 默认检查教务与 Canvas。用 `--site` 可单查 `canvas`、`jw`、`service`、`library`、`space`、`card`、`stadium`、`media` 或 `chaoxing`。`status --site all` 检查全部站点，`login` 支持相同选项。学校要求重新认证时运行 `tongji login --site 站点名`。
+`tongji login` 打开专用浏览器，依次访问同济 Canvas 和教务工作台。请在学校页面完成认证，让命令自行关闭窗口。它会另起进程验证登录是否保留。Chrome 的专用配置位于 `~/.local/share/tongji-cli/chrome`。`tongji status` 默认检查教务与 Canvas。用 `--site` 可单查 `canvas`、`jw`、`service`、`library`、`space`、`card`、`stadium`、`media`、`chaoxing` 或 `mail`。`status --site all` 检查全部站点，`login` 支持相同选项。学校要求重新认证时运行 `tongji login --site 站点名`。
 
 如需将校园登录与日常 Chrome 窗口区分开，可在终端运行 `export TONGJI_BROWSER=chromium`。这个选项使用 Playwright 的 Chromium 及独立目录 `~/.local/share/tongji-cli/chromium`。尚未安装该浏览器时，运行 `uv run --with playwright==1.62.0 playwright install chromium`。登录和后续查询均在同一配置下运行。首次切换需在学校页面登录，新开终端时也要设置同一变量。
 
@@ -111,6 +111,20 @@ curl -fsSL --create-dirs -o "$HOME/.claude/skills/tongji-cli/SKILL.md" https://r
 | `tongji media export 课次ID --course 软件工程课程设计 --include slides --include transcript --output ./lecture.docx` | 导出含课件和语音识别原文的 Word 文档。如需语音识别译文，再加 `--include translation` |
 
 指定 `--include` 时只选显式列出的项目。只要选了语音原文或译文，请用 `.docx` 保存。目标目录必须存在，文件名须是新名字。校方生成文件期间，CLI 会等待并查询进度。若校方返回「暂无课件内容」，命令会报出原因，不生成文件。
+
+## 同济邮箱
+
+在同济官方 Webmail 中完成认证，登录和查询使用相同的浏览器配置。登录命令会在重开浏览器后核对会话。站点提示过期时重新运行登录命令。[学校邮件服务说明](https://nic.tongji.edu.cn/fwzn/jcfw/yjfw.htm)
+
+```sh
+tongji login --site mail
+tongji status --site mail --json
+tongji mail inbox --json
+tongji mail inbox --page 2 --json
+tongji mail show "$mail_id" --page 2 --json
+```
+
+收件箱按网页页码列出 ID、主题、发件人、时间和未读状态。将同页返回的 ID 填入读信命令。打开邮件会沿用网页的已读标记行为，返回正文文本。默认查第 1 页。
 
 ## Canvas
 

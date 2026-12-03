@@ -21,6 +21,8 @@ def display(results, as_json):
                 print("学习通截止时间未知的作业：")
                 for item in entry["undated_assignments"]:
                     print_record(item)
+            if site == "mail" and "pages" in entry:
+                print(f"收件箱第 {entry['page']} / {entry['pages']} 页，共 {entry['total']} 封")
             if "items" in entry:
                 if site == "chaoxing" and entry["status"] == "partial":
                     count = len(entry["items"])
@@ -35,6 +37,7 @@ def display(results, as_json):
 
 
 FIELD_LABELS = {
+    "sender": "发件人", "unread": "未读", "unread_before_open": "打开前未读",
     "chaoxing_assignments": "学习通作业", "undated_assignments": "截止时间未知的作业",
     "due_as_listed": "官方作答时间原文", "class_id": "班级 ID", "courses_checked": "已查课程数",
     "assignment_receipt": "本人作业回执", "menu_path": "菜单路径", "syllabus_id": "大纲编号",

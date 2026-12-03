@@ -15,6 +15,7 @@ PyPI 包名为 `tongji-cli`，终端命令为 `tongji`。先用 `tongji --help` 
 
 | 对象与动作 | 调用示例 | 结果能说明什么 |
 | --- | --- | --- |
+| 同济邮箱 | `tongji mail inbox --page 1 --json`，然后 `tongji mail show "$mail_id" --page 1 --json` | 列表返回当页邮件及未读状态；读信使用同页返回的 ID，打开邮件可能标记为已读 |
 | 个人课表，指定自然周 | `tongji jw timetable --week this --json` 或 `tongji jw timetable --week next --json` | 本周或下周一至周日的排课、节次和原表地点 |
 | 校历，指定日期 | `tongji calendar week "$day" --json` | 当天属于哪个学期、第几教学周 |
 | 教务成绩 | `tongji jw grades --json` | 教务系统公布的成绩。Canvas 的课程总评从该课程的 grades 读取 |
@@ -42,7 +43,7 @@ PyPI 包名为 `tongji-cli`，终端命令为 `tongji`。先用 `tongji --help` 
 ## 会话与结果约定
 
 - 沿用环境中的 `TONGJI_BROWSER`。Chrome 和 Chromium 各用自己的校园登录配置。同一配置下的浏览器命令顺序执行，避免争用专用窗口。遇到配置正被占用的提示，等前一条命令结束再查。
-- `tongji status --json` 默认检查 Canvas 和教务。单站示例是 `tongji status --site canvas --json`。其余站点名为 `jw`（教务）、`chaoxing`（学习通）、`media`（录课）、`service`（一网通办）、`library`（借阅）、`space`（空间预约）、`stadium`（体育）、`card`（一卡通）。公开查询可直接执行。
+- `tongji status --json` 默认检查 Canvas 和教务。单站示例是 `tongji status --site canvas --json`。学校邮箱用 `tongji login --site mail` 认证。其余站点名为 `jw`（教务）、`chaoxing`（学习通）、`media`（录课）、`service`（一网通办）、`library`（借阅）、`space`（空间预约）、`stadium`（体育）、`card`（一卡通）。公开查询可直接执行。
 - 目标站返回 `login_required` 时，用该站的登录命令，如 `tongji login --site canvas --json`。让用户在学校窗口完成认证并等 CLI 自行关闭窗口；`after_restart=authenticated` 表示重开后仍有效。密码、验证码和 Cookie 留在浏览器里。
 - 需要把登录态换到另一个配置目录时，用 `tongji session export <新文件路径> --json` 导出 cookie，再用 `TONGJI_PROFILE=<目录> tongji session import <文件> --json` 注入。导出文件是明文凭据，不读取、不打印、不写进对话，用完提醒用户删除。
 - 如果终端能查但 agent 在启动浏览器时遇到 `EPERM`，先检查 agent 是否继承同一个浏览器设置，以及沙箱是否允许本次查询启动浏览器、使用临时目录和专用配置。需要授权时，说明要执行的具体命令。这个错误本身无法判断校园登录是否过期。

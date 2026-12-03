@@ -4,6 +4,7 @@ from datetime import datetime
 
 from playwright.sync_api import Error
 
+from tongji_cli import mail
 from tongji_cli.auth import SITES, signed_in_queries
 from tongji_cli.browser_session import CHANNEL
 from tongji_cli.campus import commands as campus
@@ -36,6 +37,7 @@ def arguments():
     cx_work = cx_ops.add_parser("assignments")
     cx_work.add_argument("--course")
     cx_work.add_argument("--next", type=int, choices=range(1, 367), metavar="DAYS")
+    mail.configure(commands)
     jw.configure(commands)
     media.configure(commands)
     canvas.configure(commands)
@@ -47,6 +49,8 @@ def arguments():
     library.configure(commands)
     portal.configure(commands)
     args = parser.parse_args(argv)
+    if args.command == "mail" and args.page < 1:
+        parser.error("--page 必须是正整数")
     if args.command == "jw" and args.operation == "withdrawals":
         if args.apply and not args.term:
             parser.error("withdrawals --apply 需要指定 --term")
@@ -58,6 +62,8 @@ def arguments():
 
 def site_items(args, site, context, page, now):
     day = now.date()
+    if site == "mail":
+        return mail.run(args, page)
     if site == "chaoxing":
         from tongji_cli import chaoxing
         if args.command in {"today", "week"}:
