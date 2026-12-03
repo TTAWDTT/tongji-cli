@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 from tongji_cli import mail
 from tongji_cli.common import QueryUnavailable
-from tongji_cli.auth import SITES, observe
+from tongji_cli.auth import SITES, observe, visit
 from tongji_cli.browser_session import CHANNEL
 
 
@@ -21,8 +21,9 @@ class MailTest(unittest.TestCase):
         cls.engine.stop()
 
     def setUp(self):
-        self.page = self.browser.new_page()
-        self.addCleanup(self.page.close)
+        context = self.browser.new_context()
+        self.addCleanup(context.close)
+        self.page = context.new_page()
 
     def test_recognizes_login_and_unknown_page(self):
         self.page.route(SITES["mail"], lambda route: route.fulfill(
@@ -31,6 +32,17 @@ class MailTest(unittest.TestCase):
         self.assertEqual(observe(self.page, "mail"), "login_required")
         self.page.set_content("<p>系统维护中</p>")
         self.assertEqual(observe(self.page, "mail"), "unverified")
+
+    def test_restored_mail_tab_is_reused_without_reopening_login_page(self):
+        url = SITES["mail"].rstrip("/") + mail.APP_PATH
+        self.page.route(url, lambda route: route.fulfill(content_type="text/html; charset=utf-8",
+            body='<span class="node_name"><span class="cnt">收件箱</span></span>'))
+        self.page.goto(url)
+        other = self.page.context.new_page()
+        self.addCleanup(other.close)
+        self.assertEqual(mail.browser_tab(self.page.context), self.page)
+        self.assertEqual(visit(self.page, "mail", False), "authenticated")
+        self.assertEqual(self.page.url, url)
 
     def test_inbox_pagination_and_read_by_id(self):
         html = """

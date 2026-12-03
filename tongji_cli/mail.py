@@ -46,6 +46,18 @@ def browser_tab(context):
 
 
 def run(args, page):
+    section, total, pages = inbox_page(page, args.page)
+    rows = section.locator(".j-maillist tr.j-mail[mid]:visible")
+    items = inbox_items(rows, total)
+    if args.operation == "inbox":
+        return {"items": items, "page": args.page, "pages": pages, "total": total}
+    item = next((item for item in items if item["id"] == args.id), None)
+    if item is None:
+        raise QueryUnavailable("此页没有找到该邮件 ID，请重新查询收件箱并核对页码")
+    return {"items": [read_message(page, section, item)]}
+
+
+def inbox_page(page, number):
     inbox_link(page).click()
     section = page.locator("section.m-mail:visible")
     totals = section.locator(".mail-totals:visible")
@@ -62,23 +74,27 @@ def run(args, page):
         pager = section.locator(".u-page:visible").first
         if not pager.count() and rows.count() != total:
             raise QueryUnavailable("收件箱分页范围未能核实")
-    if total and pager.count():
-        page_label = pager.locator(".u-page-btntext")
-        current = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", page_label.inner_text())
-        if not current:
-            raise QueryUnavailable("收件箱页码未能核实")
-        pages = int(current[2])
-        if 1 <= args.page <= pages and args.page != int(current[1]):
-            old_id = rows.first.get_attribute("mid")
-            pager.locator("button.u-page-btn").click()
-            target = f"{args.page}/{pages}"
-            pager.get_by_text(target, exact=True).filter(visible=True).click()
-            expect(page_label).to_have_text(target)
-            expect(rows.first).not_to_have_attribute("mid", old_id)
-            rows.first.wait_for()
-    if not 1 <= args.page <= pages:
+        if pager.count():
+            page_label = pager.locator(".u-page-btntext")
+            current = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", page_label.inner_text())
+            if not current:
+                raise QueryUnavailable("收件箱页码未能核实")
+            pages = int(current[2])
+            if 1 <= number <= pages and number != int(current[1]):
+                old_id = rows.first.get_attribute("mid")
+                pager.locator("button.u-page-btn").click()
+                target = f"{number}/{pages}"
+                pager.get_by_text(target, exact=True).filter(visible=True).click()
+                expect(page_label).to_have_text(target)
+                expect(rows.first).not_to_have_attribute("mid", old_id)
+                rows.first.wait_for()
+    if not 1 <= number <= pages:
         raise QueryUnavailable(f"收件箱共有 {pages} 页")
 
+    return section, total, pages
+
+
+def inbox_items(rows, total):
     items = rows.evaluate_all("""rows => rows.map(row => ({
       id: row.getAttribute('mid'), title: row.querySelector('.subject')?.textContent.trim(),
       sender: row.querySelector('.j-fromto')?.getAttribute('data-email') || row.querySelector('.fromto')?.textContent.trim(),
@@ -87,19 +103,17 @@ def run(args, page):
     }))""")
     if bool(items) != bool(total) or any(not item["id"] or item["title"] is None for item in items):
         raise QueryUnavailable("收件箱列表与页面信息不一致，请重新查询")
-    if args.operation == "inbox":
-        return {"items": items, "page": args.page, "pages": pages, "total": total}
+    return items
 
-    for item in items:
-        if item["id"] == args.id:
-            mid = page.evaluate("id => CSS.escape(id)", args.id)
-            section.locator(f".j-maillist tr.j-mail[mid={mid}] .subject:visible").click()
-            reader = page.locator("section.m-read:visible")
-            expect(reader.locator("h3.subject")).to_have_text(item["title"])
-            iframe = reader.locator("iframe.j-mail-content")
-            iframe.wait_for()
-            frame = iframe.element_handle().content_frame()
-            frame.wait_for_url("https://mail.tongji.edu.cn/coremail/XT/jsp/viewMailHTML.jsp?*", wait_until="domcontentloaded")
-            item["unread_before_open"] = item.pop("unread")
-            return {"items": [{**item, "body": frame.locator("body").inner_text()}]}
-    raise QueryUnavailable("此页没有找到该邮件 ID，请重新查询收件箱并核对页码")
+
+def read_message(page, section, item):
+    mid = page.evaluate("id => CSS.escape(id)", item["id"])
+    section.locator(f".j-maillist tr.j-mail[mid={mid}] .subject:visible").click()
+    reader = page.locator("section.m-read:visible")
+    expect(reader.locator("h3.subject")).to_have_text(item["title"])
+    iframe = reader.locator("iframe.j-mail-content")
+    iframe.wait_for()
+    frame = iframe.element_handle().content_frame()
+    frame.wait_for_url("https://mail.tongji.edu.cn/coremail/XT/jsp/viewMailHTML.jsp?*", wait_until="domcontentloaded")
+    item["unread_before_open"] = item.pop("unread")
+    return {**item, "body": frame.locator("body").inner_text()}
