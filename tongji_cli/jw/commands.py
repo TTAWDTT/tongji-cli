@@ -104,7 +104,11 @@ def configure(commands):
     mode.add_argument("--apply", metavar="新课程序号", help="在校方页面本人办理期中退课，随后核对记录和课表")
     withdrawal.add_argument("--term", help="办理时指定教务页面的完整学期名")
     withdrawal.add_argument("--preview", action="store_true")
-    jw.add_parser("courses").add_argument("--term", help="完整学期名，可用 calendar terms 查询")
+    courses = jw.add_parser("courses", help="查看学期个人课表，可核对冲突和公开评课")
+    courses.add_argument("--check-slot", metavar="候选时段", help="本地检查冲突，如 星期二 3-4节 [2-16双]")
+    courses.add_argument("--with-reviews", action="store_true",
+                         help="向 f.yourtj.de 逐门查询教学班号，附带匹配的课程评分和评价数")
+    courses.add_argument("--term", help="完整学期名，可用 calendar terms 查询")
     for name in ("exams", "grades", "credits"):
         jw.add_parser(name)
 
@@ -164,6 +168,9 @@ def run(args, page, day):
         from tongji_cli.jw.records import enrollment_status, records
         if args.operation == "enrollment" and args.action == "status":
             return enrollment_status(page)
+        if args.operation == "courses" and (args.with_reviews or args.check_slot is not None):
+            from tongji_cli.jw.planning import plan_term
+            return plan_term(records(page, "courses", requested_term=args.term), args.check_slot, args.with_reviews)
         return records(page, args.action if args.operation == "enrollment" else args.operation,
                        requested_term=getattr(args, "term", None))
     if not args.week:

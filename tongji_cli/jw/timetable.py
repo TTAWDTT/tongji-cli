@@ -128,20 +128,32 @@ def term_and_week(day, calendar, selected_terms=None):
     raise QueryUnavailable("所选课表学期与校方当前学期未能对应")
 
 
-def matching_periods(schedule, weekday, week):
+def schedule_slots(schedule):
     slots = re.split(r"[,，;；\s]+(?=星期)", schedule)
     for slot in slots:
         match = re.fullmatch(r"星期([一二三四五六日天])\s*(\d+(?:-\d+)?)节\s*\[([^\]]+)\]", slot.strip())
         if not match:
             raise QueryUnavailable("教务上课时间格式待核对")
         day_name, period, weeks = match.groups()
-        if day_name.replace("天", "日") != weekday:
-            continue
+        first, last = period.split("-")[0], period.split("-")[-1]
+        if not 1 <= int(first) <= int(last) <= 99:
+            raise QueryUnavailable("教务节次范围待核对")
+        active = set()
         for span in re.split(r"[,，、]\s*", weeks):
             bounds = re.fullmatch(r"(\d+)(?:-(\d+))?([单双])?", span.strip())
             if not bounds:
                 raise QueryUnavailable("教务上课周次格式待核对")
             start, end, parity = bounds.groups()
-            if int(start) <= week <= int(end or start) and (parity is None or week % 2 == int(parity == "单")):
-                yield period
-                break
+            if not 1 <= int(start) <= int(end or start) <= 99:
+                raise QueryUnavailable("教务周次范围待核对")
+            active.update(w for w in range(int(start), int(end or start) + 1)
+                          if parity is None or w % 2 == int(parity == "单"))
+        if not active:
+            raise QueryUnavailable("未能确定上课周次")
+        yield day_name.replace("天", "日"), period, active
+
+
+def matching_periods(schedule, weekday, week):
+    for day, period, weeks in schedule_slots(schedule):
+        if day == weekday and week in weeks:
+            yield period
