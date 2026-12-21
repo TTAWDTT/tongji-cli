@@ -1,6 +1,6 @@
 # tongji-cli
 
-同济校园服务的非官方命令行工具，与学校无关，可以查询教务课表、Canvas 作业、图书馆服务、校车和宿舍水电。采用 [MIT 许可](LICENSE)。个人查询使用自己的校园账号，登录在学校的认证页面完成。查询支持 `--json` 输出。
+同济校园服务的非官方命令行工具，与学校无关，可以查询教务课表、Canvas 作业、图书馆服务、校车、宿舍水电以及学生社区 YourTJ。采用 [MIT 许可](LICENSE)。个人查询使用自己的校园账号，登录在对应认证页面完成。查询支持 `--json` 输出。
 
 ## 快速开始
 
@@ -47,7 +47,7 @@ curl -fsSL --create-dirs -o "$HOME/.claude/skills/tongji-cli/SKILL.md" https://r
 
 ## 登录与一周安排
 
-`tongji login` 打开专用浏览器，依次访问同济 Canvas 和教务工作台。请在学校页面完成认证，让命令自行关闭窗口。它会另起进程验证登录是否保留。Chrome 的专用配置位于 `~/.local/share/tongji-cli/chrome`。`tongji status` 默认检查教务与 Canvas。用 `--site` 可单查 `canvas`、`jw`、`service`、`library`、`space`、`card`、`stadium`、`media` 或 `chaoxing`。`status --site all` 检查全部站点，`login` 支持相同选项。学校要求重新认证时运行 `tongji login --site 站点名`。
+`tongji login` 打开专用浏览器，依次访问同济 Canvas 和教务工作台。请在学校页面完成认证，让命令自行关闭窗口。它会另起进程验证登录是否保留。Chrome 的专用配置位于 `~/.local/share/tongji-cli/chrome`。`tongji status` 默认检查教务与 Canvas。用 `--site` 可单查 `canvas`、`jw`、`service`、`library`、`space`、`card`、`stadium`、`media`、`chaoxing` 或 `yourtj`。`status --site all` 检查全部站点，`login` 支持相同选项。学校要求重新认证时运行 `tongji login --site 站点名`。
 
 如需将校园登录与日常 Chrome 窗口区分开，可在终端运行 `export TONGJI_BROWSER=chromium`。这个选项使用 Playwright 的 Chromium 及独立目录 `~/.local/share/tongji-cli/chromium`。尚未安装该浏览器时，运行 `uv run --with playwright==1.62.0 playwright install chromium`。登录和后续查询均在同一配置下运行。首次切换需在学校页面登录，新开终端时也要设置同一变量。
 
@@ -275,3 +275,53 @@ tongji week --include-chaoxing --json
 此扩展只读取学习通信息，不提供交作业、考试、签到或代学操作。首次登录使用通用官方入口，可在官方登录页选择单位账号或其他登录方式；尚未单独验证各校定制门户。
 
 学习通接口的请求、输出、失败处理和维护约定见 [接口约定](docs/chaoxing-contract.md)。
+
+## YourTJ（学生社区）
+
+[YourTJ](https://f.yourtj.de) 是同济学生社区（非同济大学官方系统），提供论坛讨论、课程评价、校园 Wiki 与公开本科排课目录。公开只读命令直接请求接口，不启动浏览器也不需要登录；个人只读命令复用同一专用浏览器配置。
+
+### 公开只读查询
+
+| 命令 | 查询范围 |
+| --- | --- |
+| `tongji yourtj categories` | 列出论坛分类目录、ID 与标识（slug） |
+| `tongji yourtj topics --sort latest --page 1` | 分页查看全站话题；`--sort` 支持 `latest`、`hot`、`popular`、`new`、`unsolved`、`solved`，加 `--category ID或名称` 按分类查看 |
+| `tongji yourtj topic show 1258` | 读取话题元数据与回复楼层；加 `--after 楼层号 --limit 20` 翻页，加 `--markdown` 读取 `/p/posts/1258.md` 原文 |
+| `tongji yourtj search 选课 --scope all --page 1` | 聚合搜索话题、课程、分类与用户；`--scope` 支持 `all`、`topics`、`users`、`categories`、`courses` |
+| `tongji yourtj courses --keyword 高等数学 --with-reviews --sort rating` | 检索课程评价目录，支持可重复传入的 `--department`、`--term`、`--campus`、`--instructor` 与 `--page`/`--size` |
+| `tongji yourtj course show 15106` | 查看单门课程详情、各学期开课记录、关联课程及只读预检的缓存 AI 摘要（`?check=true`，不触发生成） |
+| `tongji yourtj course reviews 15106 --limit 20` | 分页读取课程可见评价，支持 `--offering` 筛选教学班与 `--cursor` 翻页；保留匿名/历史作者标签，不臆造作者身份 |
+| `tongji yourtj wiki home` | 查看校园 Wiki 命名空间概览与最近更新页面 |
+| `tongji yourtj wiki tree --namespace 同济新手教程` | 查看 Wiki 层级目录树，省略 `--namespace` 列出全部命名空间 |
+| `tongji yourtj wiki search 校园网 --limit 12` | 按段落检索校园 Wiki |
+| `tongji yourtj wiki show 同济新手教程/index --comments` | 读取指定 Wiki 页面正文；加 `--comments` 附带读取评论区楼层 |
+| `tongji yourtj pk terms` | 列出公开 PK 排课学期编号（`calendarId`）及最近同步日期 |
+| `tongji yourtj pk campuses` / `faculties` / `section-times` | 查看 PK 校区字典、开课学院字典与节次起止时间表 |
+| `tongji yourtj pk majors --grade 2024` | 按年级列出 PK 专业代码，可加 `--term 学期编号` 筛选 |
+| `tongji yourtj pk search --name 高等数学 --campus 四平路校区` | 按课名、课号、教师、工号、校区或学院检索本科排课（单次最多 100 门，省略 `--term` 默认最新学期） |
+| `tongji yourtj pk major --grade 2024 --major 专业代码` | 按年级与专业代码查看专业计划课程及各教学班安排 |
+| `tongji yourtj pk slot --day 1 --section 2` | 按星期（1–7）与节次组（1–6）查询该时段开课，加 `--all` 包含全部课程性质 |
+| `tongji yourtj pk detail 课程代码 --with-reviews` | 查看该课程在目标学期的全部教学班与排课安排；加 `--with-reviews` 附带评课摘要 |
+
+### 登录后个人只读查询
+
+```sh
+tongji login --site yourtj
+tongji status --site yourtj --json
+tongji yourtj unread --json
+tongji yourtj notifications --unread --json
+tongji yourtj my topics --json
+tongji yourtj my replies --json
+tongji yourtj bookmarks --json
+tongji yourtj drafts --json
+tongji yourtj messages --json
+tongji yourtj message show 会话ID --limit 30 --json
+tongji yourtj inbox-mail list --filter unread --json
+tongji yourtj inbox-mail show 投递ID --json
+```
+
+`tongji login --site yourtj` 打开 `https://f.yourtj.de/notifications`（未登录时自动转到登录页）。如果同一浏览器配置已完成 `tongji login`，在页面上点击「同济统一身份认证登录」可直接复用 `iam.tongji.edu.cn` 会话，通常无需再次输入学号密码，按页面提示确认授权或绑定即可；也可以使用站内密码、GitHub、Google 或 Passkey 登录。非交互命令不会自动触发同济 OAuth 授权跳转。
+
+`yourtj` 的私信记录与站内信读取均为只读操作，不会将消息或信件标为已读。当搜索索引返回 `searchUnavailable: true` 时，命令返回 `unverified` 而不伪装为空结果；部分索引失败、时段索引未就绪（`auxiliaryReady=false`）或聚合附属接口失败时保留已核实内容，返回 `partial` 并以退出码 1 结束。
+
+YourTJ 为学生社区用户生成内容，不等同于同济大学官方教务或行政通知；Wiki 与课程评价内容适用 CC BY-NC-SA 4.0。接口约定与测试范围见 [YourTJ 接口约定](docs/yourtj-contract.md)。

@@ -16,6 +16,7 @@ from tongji_cli.media import commands as media
 from tongji_cli.portal import commands as portal
 from tongji_cli.schedule import schedule_items, week_view
 from tongji_cli.session import run as session_run
+from tongji_cli.yourtj import commands as yourtj
 
 
 def arguments():
@@ -26,7 +27,7 @@ def arguments():
     commands = parser.add_subparsers(dest="command", required=True)
     for name in ("login", "status"):
         cmd = commands.add_parser(name)
-        cmd.add_argument("--site", choices=["all", *SITES], help="默认检查教务和 Canvas；all 包括一网通办、图书馆、空间预约、一卡通、体育场馆、教学媒体平台和学习通")
+        cmd.add_argument("--site", choices=["all", *SITES], help="默认检查教务和 Canvas；all 包括一网通办、图书馆、空间预约、一卡通、体育场馆、教学媒体平台、学习通和 YourTJ")
     for name, help_text in (("today", "今日课表、今日截止作业"), ("week", "未来七个上海日期的课表和作业")):
         cmd = commands.add_parser(name, help=help_text)
         cmd.add_argument("--include-chaoxing", action="store_true", help="同时查询学习通；须先 login --site chaoxing")
@@ -46,6 +47,7 @@ def arguments():
         session_ops.add_parser(operation).add_argument("path")
     library.configure(commands)
     portal.configure(commands)
+    yourtj.configure(commands)
     args = parser.parse_args(argv)
     if args.command == "jw" and args.operation == "withdrawals":
         if args.apply and not args.term:
@@ -79,6 +81,8 @@ def site_items(args, site, context, page, now):
         return jw.run(args, page, day)
     if site == "media":
         return media.run(args, page)
+    if site == "yourtj":
+        return yourtj.run_personal(args, context, page)
     return canvas.run(args, context, page, now)
 
 
@@ -104,6 +108,15 @@ def run(args):
                                       (args.operation == "seats" and args.action in {"availability", "list", "reserve"})):
         args.site = "space"
         return display({"library": signed_in_queries(args, now, site_items)["space"]}, args.json)
+    if args.command == "yourtj":
+        if yourtj.is_personal(args):
+            args.site = "yourtj"
+            return display(signed_in_queries(args, now, site_items), args.json)
+        try:
+            entry = yourtj.run_public(args)
+        except (QueryUnavailable, OSError, ValueError, KeyError, TypeError) as error:
+            entry = failure(error)
+        return display({"yourtj": entry}, args.json)
     if args.command in {"calendar", "rooms", "bus", "library", "service", "notices", "sports", "clinic", "card", "dorm"}:
         try:
             if args.command == "service":

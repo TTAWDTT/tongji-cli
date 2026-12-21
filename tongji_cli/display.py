@@ -14,7 +14,7 @@ def display(results, as_json):
             if "detail" in entry:
                 print(entry["detail"])
             if entry.get("errors"):
-                print("部分课程未能核实：")
+                print("部分内容未能核实：" if site == "yourtj" else "部分课程未能核实：")
                 for error in entry["errors"]:
                     print_record(error)
             if entry.get("undated_assignments"):
@@ -94,6 +94,41 @@ FIELD_LABELS = {
     "calendar_source": "校历来源", "room": "教室", "schedule": "安排", "action": "操作",
     "departures": "发车时刻", "stop_source": "候车点调整公告",
     "timetable_source": "教务原课表", "teaching_week": "教学周", "departure": "计划发车", "stop": "上车点", "from": "从", "to": "到",
+    "slug": "标识", "categories": "分类", "reply_count": "回复数", "view_count": "浏览数", "like_count": "点赞数",
+    "solved": "已解决", "excerpt": "摘要", "post_no": "楼层", "is_anonymous": "匿名", "is_solution": "已采纳解答",
+    "reply_to_post_id": "回复楼层 ID", "reply_to_username": "回复对象", "posts": "楼层列表",
+    "max_post_no": "最大楼层", "has_after": "还有后续楼层", "after_post_no": "后续起始楼层",
+    "kind": "类型", "username": "用户名", "nickname": "昵称", "bio": "简介",
+    "credit": "学分", "instructors": "授课教师", "recent_terms": "近期学期", "rating_avg": "均分",
+    "review_count": "评价数", "aliases": "别名", "review_scope": "评课范围", "team_instructors": "教学团队教师",
+    "legacy_names": "曾用课名", "rating_distribution": "评分分布", "offerings": "开课记录",
+    "offering_id": "开课 ID", "term_name": "学期名称", "faculty": "开课学院", "class_code": "课号",
+    "class_name": "教学班名", "ai_summary_status": "AI 摘要缓存状态", "ai_summary": "AI 摘要",
+    "consensus": "总体共识", "keywords": "关键词", "pros": "优点", "cons": "不足",
+    "generated_at": "生成时间", "model": "模型", "representative_reviews": "代表评价", "sentiment": "倾向",
+    "teacher_other_courses": "该教师其他课程", "same_course_other_teachers": "同课其他教师",
+    "rating": "评分", "author_kind": "作者类型", "helpful_count": "有帮助数", "dislike_count": "踩数",
+    "created_at": "创建时间", "namespace": "命名空间", "namespace_label": "命名空间名称",
+    "page_count": "页面数", "first_page_path": "首页路径", "page_id": "页面 ID", "path": "路径",
+    "depth": "层级", "hit_type": "命中类型", "heading": "章节标题", "snippet": "片段", "anchors": "段落锚点",
+    "topic_id": "话题 ID", "post_count": "评论数", "toc": "目录", "contributors": "贡献者",
+    "last_edited_at": "最后编辑时间", "github_url": "GitHub 链接", "edit_url": "编辑链接", "history_url": "历史链接",
+    "comments": "评论区", "calendar_id": "学期编号", "campus_id": "校区编号", "faculty_id": "学院编号",
+    "section": "节次", "course_nature": "课程性质", "grade": "年级", "classes": "教学班",
+    "teaching_class_id": "教学班 ID", "teaching_language": "授课语言", "teachers": "教师",
+    "arrangements": "排课安排", "is_exclusive": "专业专属", "review_brief": "评课摘要",
+    "notifications": "有未读通知", "notification_count": "未读通知数", "message_count": "消息数",
+    "inbox_mail": "有未读站内信", "inbox_unread_count": "未读站内信数", "inbox_claimable": "有可领附件",
+    "moderation_reports": "有待处理举报", "badge_style": "角标样式", "badge_categories": "角标分类",
+    "latest_notification_type": "最新通知类型", "latest_unread_id": "最新未读 ID",
+    "event_type": "事件类型", "is_read": "已读", "content": "内容", "actor": "触发者", "topic_title": "话题标题",
+    "content_type": "内容类型", "process_status": "审核状态", "has_published_version": "已有公开版本",
+    "bookmarked_at": "收藏时间", "post_id": "帖子 ID", "conv_id": "会话 ID", "peer_id": "对方用户 ID",
+    "peer_username": "对方用户名", "peer_nickname": "对方昵称", "last_message_time": "最近消息时间",
+    "unread_count": "未读数", "sender_id": "发送人 ID", "is_self": "本人发送", "msg_type": "消息类型",
+    "reply_to_message_id": "回复消息 ID", "delivery_id": "投递 ID", "summary": "摘要",
+    "is_archived": "已归档", "claim_state": "领取状态", "claimable": "可领取", "expires_at": "过期时间",
+    "deadline": "截止时间", "scope": "范围", "count": "次数", "key": "键名",
 }
 
 

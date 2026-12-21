@@ -24,7 +24,43 @@ SITES = {
     "card": "https://yikatong.tongji.edu.cn/",
     "stadium": "https://stadium.tongji.edu.cn/pc/#/Venue/1",
     "media": media_courses.ENTRY,
+    "yourtj": "https://f.yourtj.de/notifications",
 }
+
+
+def _observe_yourtj(page):
+    parsed = urlsplit(page.url)
+    host = parsed.hostname
+    if host == "iam.tongji.edu.cn":
+        return "login_required"
+    if host != "f.yourtj.de":
+        return "unverified"
+    path = parsed.path.rstrip("/") or "/"
+    if path == "/login" or path.startswith("/login/") or path.startswith("/register/"):
+        return "login_required"
+    try:
+        response = page.context.request.get(
+            "https://f.yourtj.de/api/forum/unread-status",
+            headers={"Accept": "application/json"},
+            timeout=10000,
+            max_redirects=0,
+        )
+    except Error:
+        return "unverified"
+    try:
+        if response.status == 401:
+            return "login_required"
+        if response.status != 200:
+            return "unverified"
+        try:
+            payload = response.json()
+        except (Error, ValueError):
+            return "unverified"
+        if isinstance(payload, dict) and payload.get("code") == 0:
+            return "authenticated"
+        return "unverified"
+    finally:
+        response.dispose()
 
 
 def observe(page, site):
@@ -38,6 +74,8 @@ def observe(page, site):
             if page.get_by_text("课程", exact=True).filter(visible=True).count():
                 return "authenticated"
         return "unverified"
+    if site == "yourtj":
+        return _observe_yourtj(page)
     if host == "iam.tongji.edu.cn":
         return "login_required"
     if host != urlsplit(SITES[site]).hostname:
@@ -148,7 +186,14 @@ def signed_in_queries(args, now, site_items):
                 page.bring_to_front()
             for site in sites:
                 if interactive:
-                    print(f"正在打开 {site} 的学校页面，请在浏览器内完成认证。", file=sys.stderr, flush=True)
+                    if site == "yourtj":
+                        print(
+                            "正在打开 YourTJ（学生社区 f.yourtj.de），可在登录页点击同济统一身份认证（复用已有 IAM 会话）或使用其他方式登录。",
+                            file=sys.stderr,
+                            flush=True,
+                        )
+                    else:
+                        print(f"正在打开 {site} 的学校页面，请在浏览器内完成认证。", file=sys.stderr, flush=True)
                 try:
                     state = visit(page, site, interactive)
                     entry = {"status": state}
