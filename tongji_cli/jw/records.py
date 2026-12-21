@@ -14,7 +14,7 @@ from tongji_cli.common import QueryUnavailable
 
 # 这些地址来自个人工作台各折叠菜单中的二级链接。
 VIEWS = {
-    "courses": ("研究生个人课表", "/GraduateStudentTimeTable", "上课时间"),
+    "courses": ("个人课表", "/GraduateStudentTimeTable", "上课时间"),
     "exams": ("我的考试", "/StuExamEnquiries", "考试时间"),
     "grades": ("选课网我的成绩", "/oldStysteMyGrades", "成绩性质"),
     "requests": ("个人选课", "/studentElect", "回复说明"),

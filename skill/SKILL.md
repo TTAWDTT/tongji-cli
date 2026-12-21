@@ -15,6 +15,7 @@ PyPI 包名为 `tongji-cli`，终端命令为 `tongji`。先用 `tongji --help` 
 
 | 对象与动作 | 调用示例 | 结果能说明什么 |
 | --- | --- | --- |
+| 学期选课、候选时段 | `tongji jw courses --term "$term" --check-slot '星期二 3-4节 [2-16双]' --json` | 交叉核对 schemes、plan、credits 和 grades。冲突字段为 null 时需复核。仅在用户同意向 f.yourtj.de 逐门发送教学班号时加 `--with-reviews`，用 review_brief.course_id 查评价正文 |
 | 个人课表，指定自然周 | `tongji jw timetable --week this --json` 或 `tongji jw timetable --week next --json` | 本周或下周一至周日的排课、节次和原表地点 |
 | 校历，指定日期 | `tongji calendar week "$day" --json` | 当天属于哪个学期、第几教学周 |
 | 教务成绩 | `tongji jw grades --json` | 教务系统公布的成绩。Canvas 的课程总评从该课程的 grades 读取 |

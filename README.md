@@ -80,7 +80,9 @@ curl -fsSL --create-dirs -o "$HOME/.claude/skills/tongji-cli/SKILL.md" https://r
 | `tongji jw syllabus search 环境工程` | 在教务“教学大纲查询”目录按名称、课程编码或课程代码搜索，返回学分、学时、学院和大纲编号。省略关键词可浏览目录。加 `--page 2` 翻页，或用 `--term 2025-2026第2学期` 切换学期 |
 | `tongji jw syllabus show ESE3383` | 按课程编码或代码读取校方大纲的基本信息和章节正文，包括该大纲列出的教学安排、考核和教材。若匹配多份，用 `--id 大纲编号` 选择。同样支持 `--term` |
 | `tongji jw timetable --week this` | 本周一至周日。将 `this` 换为 `next` 查下周，使用 `--today` 查今天 |
-| `tongji jw courses` | 研究生教务系统所选学期的课程清单，含教师、学分、考核方式、时间和地点。用 `tongji jw courses --term 2025-2026第2学期` 选定往期学期。学期名可取自 `calendar terms`，也可使用教务页面含“学年”的全名 |
+| `tongji jw courses` | 个人课表中所选学期的课程清单（含使用同一页面的本科生），含教师、学分、考核方式、时间和地点。用 `tongji jw courses --term 2025-2026第2学期` 选定目标学期。学期名可取自 `calendar terms`，也可使用教务页面含“学年”的全名 |
+| `tongji jw courses --check-slot '星期二 3-4节 [2-16双]'` | 本地对照候选时段，逐门列出冲突周次和节次。可加 `--term` |
+| `tongji jw courses --with-reviews` | 向 f.yourtj.de 逐门发送教学班号查询公开评分、评价数和链接。默认关闭，可与时段检查组合 |
 | `tongji jw exams` | 本人教务考试表，保留当前页面可见的考试信息。尚未公布的字段为 `null` |
 | `tongji jw grades` | 本人“选课网我的成绩”中的课程记录，按学校页面标示学期 |
 | `tongji jw credits` | 当前账户的个人培养计划内各类别要求学分、个人计划学分和已完成学分 |
@@ -93,6 +95,8 @@ curl -fsSL --create-dirs -o "$HOME/.claude/skills/tongji-cli/SKILL.md" https://r
 | `tongji jw enrollment apply 新课程序号 --term 学期 --preview` | 按个人课表显示的完整学期名核对课表和选课入口。教学班已在课表时返回 `already`，闭窗预览返回 `closed`。开放时去掉 `--preview`，本人在网页选课、保存并回终端按回车。目标教学班出现在同学期课表后返回 `verified` |
 | `tongji jw withdrawals --apply 新课程序号 --term 学期 --preview` | 核对同学期的退课记录、课表和办理时间。已办结返回 `already`，闭窗预览返回 `closed`。2026 年秋季本科生按本科生院公告办理。其他学期如提示时间待核实，请先在教务页确认。去掉 `--preview` 后由本人办理，CLI 查到“已退课”且课表中已移除目标教学班后返回 `verified` |
 | `tongji jw withdrawals` | 期中退课页面当前筛选条件下的课程、学期和状态。追加 `--verify 新课程序号` 会按同一学期和同一教学班核对个人课表 |
+
+参阅[选课指南](docs/course-planning.md)了解培养方案入口、四史属性、学分缺口、教学班比较和选课结果核对。
 
 研究生课表使用校方学期起始日、排课星期、节次和周次，支持单双周及离散周。上课地点保留该课程在教务表中的原文；多时段课程的地点以原表和调课公告为准。不同身份可用的菜单由教务系统决定。
 
